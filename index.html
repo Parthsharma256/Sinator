@@ -62,7 +62,157 @@
       </div>
     </header>
 
-    <main class="workspace"></main>
+    <!-- Pinned Live Analytic Scope + X-Ray Stage -->
+    <section class="scope-stage" aria-label="Live Fourier Oscilloscope">
+      <div class="scope-header">
+        <div class="scope-left">
+          <button class="btn btn-xray" id="xrayBtn" type="button" aria-pressed="false" title="Explode summed wave into individual sine partials (X)">
+            <span class="xray-led" aria-hidden="true"></span>
+            <span>X-Ray Deconstruct</span>
+            <kbd class="keycap">X</kbd>
+          </button>
+
+          <div class="pill pill-compact">
+            <label for="scopeSource" class="pill-label">VIEW</label>
+            <select id="scopeSource" aria-label="Scope Source">
+              <option value="all">Master Mix</option>
+              <option value="selected">Active Track</option>
+            </select>
+          </div>
+
+          <button class="btn btn-toggle active" id="echoBtn" type="button" aria-pressed="true" title="Toggle subtle stereo echo">
+            Echo
+          </button>
+        </div>
+
+        <div class="scope-readouts">
+          <span class="readout-chip" id="hudSines">SINES 00</span>
+          <span class="readout-chip" id="hudStep">STEP 01/16</span>
+          <span class="readout-chip readout-accent" id="hudMode">SUMMED WAVE</span>
+        </div>
+      </div>
+
+      <div class="scope-canvas-wrap" id="scopeWrap">
+        <canvas id="scopeCanvas"></canvas>
+        <div class="audio-hint" id="audioHint">
+          Press <strong>Play</strong> or <strong>Space</strong> to start — toggle <strong>X-Ray</strong> to split the audio into raw sine waves
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Tab Switcher Bar -->
+    <nav class="tab-bar" aria-label="Workspace Views">
+      <div class="tab-group" role="tablist">
+        <button class="tab-btn active" id="tabSeqBtn" data-tab="sequencer" role="tab" aria-selected="true" type="button">
+          Sequencer <kbd class="keycap">1</kbd>
+        </button>
+        <button class="tab-btn" id="tabSculptBtn" data-tab="sculptor" role="tab" aria-selected="false" type="button">
+          Fourier Sculptor <kbd class="keycap">2</kbd>
+        </button>
+      </div>
+
+      <div class="tab-actions">
+        <button class="btn btn-mini" id="undoBtn" type="button" title="Undo (Ctrl+Z)">Undo</button>
+        <button class="btn btn-mini" id="redoBtn" type="button" title="Redo (Ctrl+Y)">Redo</button>
+      </div>
+    </nav>
+
+    <!-- Main Two-Tab Workspace -->
+    <main class="workspace">
+      <!-- Tab 1: 4-Track x 16-Step Sequencer -->
+      <section class="panel-view" id="sequencerView" aria-label="4-Track 16-Step Sequencer">
+        <div class="seq-toolbar">
+          <div class="seq-note-bar">
+            <span class="pill-label">PAINT NOTE</span>
+            <div class="degree-strip" id="degreeStrip" role="group" aria-label="Scale Degree Selector"></div>
+          </div>
+          <div class="seq-track-tools">
+            <button class="btn btn-mini" id="auditionTrackBtn" type="button" title="Audition selected track (A)">
+              Test Sound <kbd class="keycap">A</kbd>
+            </button>
+            <button class="btn btn-mini" id="randTrackBtn" type="button" title="Generate musical pattern for selected track">
+              Shuffle Track
+            </button>
+            <button class="btn btn-mini btn-danger" id="clearTrackBtn" type="button" title="Clear steps on selected track">
+              Clear Track
+            </button>
+          </div>
+        </div>
+
+        <div class="seq-grid-wrap">
+          <div class="seq-grid" id="seqGrid"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: 8-Partial Fourier Sculptor -->
+      <section class="panel-view hidden" id="sculptorView" aria-label="Fourier Additive Sculptor">
+        <div class="sculpt-header">
+          <div class="track-pills" id="sculptTrackPills" role="group" aria-label="Select Track to Sculpt"></div>
+
+          <div class="sculpt-controls">
+            <div class="pill">
+              <label for="patchSelect" class="pill-label">PATCH</label>
+              <select id="patchSelect" aria-label="Sine Patch Preset"></select>
+            </div>
+
+            <div class="pill">
+              <label for="ratioModeSelect" class="pill-label">RATIOS</label>
+              <select id="ratioModeSelect" aria-label="Harmonic Ratio Series">
+                <option value="harmonic">Harmonic (1×–8×)</option>
+                <option value="organ">Organ Drawbars</option>
+                <option value="bell">Bell Inharmonic</option>
+                <option value="marimba">Wood Marimba</option>
+                <option value="shimmer">Shimmer Detune</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary" id="auditionSculptBtn" type="button" title="Play active patch (A)">
+              Audition <kbd class="keycap">A</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div class="sculpt-body">
+          <div class="partials-rack" id="partialsRack" aria-label="8 Sine Partial Controls"></div>
+
+          <aside class="envelope-strip" aria-label="Voice Envelope Parameters">
+            <div class="env-item">
+              <div class="env-head">
+                <label for="attackInput">Attack</label>
+                <span class="mono-val" id="attackVal">8 ms</span>
+              </div>
+              <input type="range" id="attackInput" min="2" max="180" step="1" value="8" />
+            </div>
+
+            <div class="env-item">
+              <div class="env-head">
+                <label for="pitchDropInput">Kick Pitch Drop</label>
+                <span class="mono-val" id="pitchDropVal">0 Hz</span>
+              </div>
+              <input type="range" id="pitchDropInput" min="0" max="160" step="1" value="0" />
+            </div>
+
+            <div class="env-item">
+              <div class="env-head">
+                <label for="dropTimeInput">Drop Time</label>
+                <span class="mono-val" id="dropTimeVal">65 ms</span>
+              </div>
+              <input type="range" id="dropTimeInput" min="20" max="160" step="1" value="65" />
+            </div>
+
+            <div class="env-item">
+              <div class="env-head">
+                <label for="vibratoInput">Vibrato Depth</label>
+                <span class="mono-val" id="vibratoVal">0.0%</span>
+              </div>
+              <input type="range" id="vibratoInput" min="0" max="25" step="1" value="0" />
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
