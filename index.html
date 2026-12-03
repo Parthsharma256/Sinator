@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SINATOR — Pure-Sine 4-Track Groovebox &amp; Fourier Sculptor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <span class="brand-led" id="brandLed" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1 class="brand-title">SINATOR</h1>
+          <span class="brand-sub">100% PURE-SINE GROOVEBOX</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <button class="btn btn-primary" id="playBtn" type="button" title="Play or Pause (Space)">
+          <span id="playIcon">▶</span>
+          <span id="playLabel">Play</span>
+          <kbd class="keycap">Space</kbd>
+        </button>
+
+        <div class="pill" title="Master Tempo">
+          <label for="bpmInput" class="pill-label">BPM</label>
+          <input type="range" id="bpmInput" min="70" max="160" step="1" value="112" />
+          <span class="mono-val" id="bpmVal">112</span>
+        </div>
+
+        <div class="pill">
+          <label for="scaleSelect" class="pill-label">SCALE</label>
+          <select id="scaleSelect" aria-label="Musical Scale"></select>
+        </div>
+
+        <div class="pill">
+          <label for="grooveSelect" class="pill-label">GROOVE</label>
+          <select id="grooveSelect" aria-label="Starter Groove"></select>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <button class="btn btn-guide" id="guideBtn" type="button" title="What's happening here? (?)">
+          What's Happening? <kbd class="keycap">?</kbd>
+        </button>
+        <button class="btn" id="wavBtn" type="button" title="Render clean 2-bar 16-bit WAV loop">
+          Export .wav
+        </button>
+        <button class="btn btn-record" id="webmBtn" type="button" title="Record live scope + audio .webm (R)">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span id="webmLabel">Rec .webm</span>
+          <kbd class="keycap">R</kbd>
+        </button>
+        <button class="btn" id="shareBtn" type="button" title="Copy shareable URL">
+          Share URL
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace"></main>
+  </div>
+</body>
+</html>
