@@ -31,7 +31,26 @@ export class SineSynth {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.78;
 
+      this.delayL = this.ctx.createDelay(2.0);
+      this.delayR = this.ctx.createDelay(2.0);
+      const fb = this.ctx.createGain();
+      fb.gain.value = 0.30;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3200;
+
+      this.delayWet = this.ctx.createGain();
+      this.delayWet.gain.value = this.echoEnabled ? 0.24 : 0;
+
       this.master.connect(this.limiter);
+      this.master.connect(this.delayL);
+      this.delayL.connect(lp);
+      lp.connect(this.delayR);
+      this.delayR.connect(fb);
+      fb.connect(this.delayL);
+      this.delayL.connect(this.delayWet);
+      this.delayR.connect(this.delayWet);
+      this.delayWet.connect(this.limiter);
       this.limiter.connect(this.ctx.destination);
 
       // recording stream pending
