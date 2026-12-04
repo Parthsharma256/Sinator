@@ -87,7 +87,7 @@ export class SineSynth {
     let ampSum = 0;
     for (let i = 0; i < 8; i++) ampSum += Math.max(0, patch.amps[i] || 0);
     if (ampSum < 0.001) return;
-    const norm = 0.34 * volume;
+    const norm = (0.34 * volume) / Math.max(1.0, Math.sqrt(ampSum));
 
     const voiceBus = ctx.createGain();
     voiceBus.gain.value = 1;
