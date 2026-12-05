@@ -78,7 +78,7 @@ export const SCALES = {
 
 export function getScaleNote(scaleKey, degreeIndex, octaveShift = 0) {
   const sc = SCALES[scaleKey] || SCALES.d_minor_pent;
-  const idx = degreeIndex % sc.notes.length;
+  const idx = ((degreeIndex % sc.notes.length) + sc.notes.length) % sc.notes.length;
   const base = sc.notes[idx];
   return {
     name: base.name,
