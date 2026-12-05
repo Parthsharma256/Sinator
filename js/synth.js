@@ -53,7 +53,10 @@ export class SineSynth {
       this.delayWet.connect(this.limiter);
       this.limiter.connect(this.ctx.destination);
 
-      // recording stream pending
+      if (typeof this.ctx.createMediaStreamDestination === 'function') {
+        this.recordDest = this.ctx.createMediaStreamDestination();
+        this.limiter.connect(this.recordDest);
+      }
       this.setBpm(this.bpm);
     }
 
@@ -79,7 +82,7 @@ export class SineSynth {
   setEcho(enabled) {
     this.echoEnabled = enabled;
     if (this.delayWet && this.ctx) {
-      this.delayWet.gain.value = enabled ? 0.24 : 0;
+      this.delayWet.gain.setTargetAtTime(enabled ? 0.24 : 0, this.ctx.currentTime, 0.03);
     }
   }
 
