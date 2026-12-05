@@ -112,8 +112,16 @@ export class SineSynth {
     voiceBus.gain.value = 1;
     voiceBus.connect(dest);
 
-    const lfo = null;
-    const lfoGain = null;
+    let lfo = null;
+    let lfoGain = null;
+    if (vibPct > 0.0005) {
+      lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(5.2, startTime);
+      lfoGain = ctx.createGain();
+      lfoGain.gain.setValueAtTime(freq * vibPct, startTime);
+      lfo.connect(lfoGain);
+    }
 
     let maxDur = 0.05;
     let spawned = 0;
@@ -128,7 +136,12 @@ export class SineSynth {
       const osc = ctx.createOscillator();
       osc.type = 'sine';
 
-      osc.frequency.setValueAtTime(baseFreq, startTime);
+      if (i === 0 && dropHz > 0) {
+        osc.frequency.setValueAtTime(baseFreq + dropHz, startTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(28, baseFreq), startTime + dropSec);
+      } else {
+        osc.frequency.setValueAtTime(baseFreq, startTime);
+      }
 
       if (lfoGain) lfoGain.connect(osc.frequency);
 
@@ -153,7 +166,22 @@ export class SineSynth {
       lfo.stop(startTime + maxDur + 0.04);
     }
 
-      }
+    if (trackForScope && spawned > 0) {
+      this.activeVoices.push({
+        trackId,
+        freq,
+        ratios: [...patch.ratios],
+        amps: [...patch.amps],
+        decays: [...patch.decays],
+        attackSec,
+        volume,
+        startTime,
+        endTime: startTime + maxDur + 0.04,
+        partialsCount: spawned
+      });
+      if (this.activeVoices.length > 24) this.activeVoices.shift();
+    }
+  }
 
   pruneVoices() {
     if (!this.ctx) return [];
