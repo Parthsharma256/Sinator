@@ -114,6 +114,43 @@ export class FourierScope {
     const samples = 180;
     const cycles = 2.0;
 
+    // 1. Draw individual pure sine waves (fading & separating smoothly with xrayMix)
+    if (this.xrayMix > 0.02) {
+      const laneH = (h - 20) / 8;
+      for (let p = 0; p < 8; p++) {
+        const energy = partialEnergy[p] * scaleNorm;
+        const targetY = 10 + laneH * (p + 0.5);
+        const yCenter = h * 0.5 + (targetY - h * 0.5) * this.xrayMix;
+        const laneAmp = (laneH * 0.42) * Math.min(1, energy * 1.45);
+        const ratio = partialRatios[p];
+
+        if (this.xrayMix > 0.25) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (this.xrayMix - 0.25) / 0.5);
+          ctx.fillStyle = energy > 0.04 ? PARTIAL_COLORS[p] : '#8B95A1';
+          ctx.font = '600 10px "IBM Plex Mono", monospace';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${Number(ratio.toFixed(1))}×`, 10, targetY);
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.12, this.xrayMix * (energy > 0.02 ? 0.95 : 0.22));
+        ctx.strokeStyle = PARTIAL_COLORS[p];
+        ctx.lineWidth = energy > 0.06 ? 1.8 : 1.0;
+        ctx.beginPath();
+        for (let s = 0; s <= samples; s++) {
+          const t = s / samples;
+          const x = leftPad + t * plotW;
+          const y = yCenter - Math.sin(t * Math.PI * 2 * cycles * ratio + this.phase * Math.min(3.5, ratio)) * laneAmp;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     // 2. Draw summed composite waveform (prominent when X-Ray OFF, ghosted reference when X-Ray ON)
     const sumAlpha = 1 - this.xrayMix * 0.82;
     if (sumAlpha > 0.05) {
