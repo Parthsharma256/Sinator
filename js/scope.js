@@ -78,7 +78,30 @@ export class FourierScope {
     for (let i = 0; i < 8; i++) partialRatios[i] = activeTrackPatch.ratios[i] || i + 1;
 
     let totalOscs = 0;
-    partialEnergy[0] = 0.28;
+    if (filtered.length > 0) {
+      const latest = filtered[filtered.length - 1];
+      for (let i = 0; i < 8; i++) partialRatios[i] = latest.ratios[i] || i + 1;
+
+      for (const v of filtered) {
+        if (now < v.startTime) continue;
+        totalOscs += v.partialsCount;
+        const elapsed = now - v.startTime;
+        for (let i = 0; i < 8; i++) {
+          const a = v.amps[i] || 0;
+          if (a < 0.01) continue;
+          const att = elapsed < v.attackSec ? elapsed / Math.max(0.002, v.attackSec) : 1;
+          const dec = elapsed > v.attackSec
+            ? Math.exp(-3.6 * ((elapsed - v.attackSec) / Math.max(0.025, v.decays[i] || 0.35)))
+            : 1;
+          partialEnergy[i] += a * v.volume * att * dec;
+        }
+      }
+    } else {
+      // Idle preview of the selected track's Fourier shape at low gentle amplitude
+      for (let i = 0; i < 8; i++) {
+        partialEnergy[i] = (activeTrackPatch.amps[i] || 0) * 0.32;
+      }
+    }
 
     // Normalize energies gently so scope stays crisp inside bounds
     let maxSum = 0;
