@@ -26,7 +26,7 @@ export class FourierScope {
   }
 
   resize(width, height) {
-    const dpr = 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.w = Math.max(1, width);
     this.h = Math.max(1, height);
     this.canvas.width = Math.round(this.w * dpr);
@@ -106,7 +106,7 @@ export class FourierScope {
     // Normalize energies gently so scope stays crisp inside bounds
     let maxSum = 0;
     for (let i = 0; i < 8; i++) maxSum += partialEnergy[i];
-    const scaleNorm = 1;
+    const scaleNorm = maxSum > 1.35 ? 1.35 / maxSum : 1;
 
     const leftPad = this.xrayMix > 0.06 ? 56 : 14;
     const rightPad = 14;
