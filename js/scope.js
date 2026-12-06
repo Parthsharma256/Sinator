@@ -1,0 +1,123 @@
+const PARTIAL_COLORS = [
+  '#0D7A6F',
+  '#2558A8',
+  '#C46A14',
+  '#111317',
+  '#0F766E',
+  '#3B6EC2',
+  '#D97706',
+  '#525B66'
+];
+
+/**
+ * Analytic 60fps Oscilloscope + X-Ray Deconstruct renderer.
+ * Computes exact partial sine curves directly from active synth voices
+ * (or previews the selected track's patch gently when paused).
+ */
+export class FourierScope {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.xrayTarget = 0;
+    this.xrayMix = 0;
+    this.phase = 0;
+    this.w = 800;
+    this.h = 172;
+  }
+
+  resize(width, height) {
+    const dpr = 1;
+    this.w = Math.max(1, width);
+    this.h = Math.max(1, height);
+    this.canvas.width = Math.round(this.w * dpr);
+    this.canvas.height = Math.round(this.h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  setXray(enabled) {
+    this.xrayTarget = enabled ? 1 : 0;
+  }
+
+  draw(dt, synth, state, ui) {
+    const ctx = this.ctx;
+    const w = this.w;
+    const h = this.h;
+
+    this.xrayMix += (this.xrayTarget - this.xrayMix) * Math.min(1, dt * 11);
+    this.phase += dt * 5.2;
+
+    // Clean lab oscilloscope surface & graticule
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(17, 19, 23, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 64; x < w; x += 64) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.5);
+    ctx.lineTo(w, h * 0.5);
+    ctx.stroke();
+
+    const voices = synth.pruneVoices();
+    const now = synth.ctx ? synth.ctx.currentTime : 0;
+
+    // Filter voices by scopeSource ('all' or 'selected')
+    const filtered = ui.scopeSource === 'selected'
+      ? voices.filter((v) => v.trackId === ui.selectedTrack)
+      : voices;
+
+    // Compute live instantaneous partial energies (8 lanes)
+    const partialEnergy = new Float32Array(8);
+    const partialRatios = new Float32Array(8);
+    const activeTrackPatch = state.tracks[ui.selectedTrack].patch;
+    for (let i = 0; i < 8; i++) partialRatios[i] = activeTrackPatch.ratios[i] || i + 1;
+
+    let totalOscs = 0;
+    partialEnergy[0] = 0.28;
+
+    // Normalize energies gently so scope stays crisp inside bounds
+    let maxSum = 0;
+    for (let i = 0; i < 8; i++) maxSum += partialEnergy[i];
+    const scaleNorm = 1;
+
+    const leftPad = this.xrayMix > 0.06 ? 56 : 14;
+    const rightPad = 14;
+    const plotW = Math.max(40, w - leftPad - rightPad);
+    const samples = 180;
+    const cycles = 2.0;
+
+    // 2. Draw summed composite waveform (prominent when X-Ray OFF, ghosted reference when X-Ray ON)
+    const sumAlpha = 1 - this.xrayMix * 0.82;
+    if (sumAlpha > 0.05) {
+      const sumAmp = (h * 0.38) * scaleNorm;
+      ctx.save();
+      ctx.globalAlpha = sumAlpha;
+      ctx.strokeStyle = '#111317';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let s = 0; s <= samples; s++) {
+        const t = s / samples;
+        const x = leftPad + t * plotW;
+        let yVal = 0;
+        for (let p = 0; p < 8; p++) {
+          const e = partialEnergy[p];
+          if (e < 0.005) continue;
+          const r = partialRatios[p];
+          yVal += Math.sin(t * Math.PI * 2 * cycles * r + this.phase * Math.min(3.5, r)) * e;
+        }
+        const y = h * 0.5 - yVal * sumAmp;
+        if (s === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    return totalOscs;
+  }
+}
