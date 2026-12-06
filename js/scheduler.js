@@ -42,7 +42,10 @@ export class StepScheduler {
       const playTime = this.nextNoteTime;
       this.scheduleStep(state, stepToPlay, playTime);
 
-      if (this.isRunning && this.onStepChange) this.onStepChange(stepToPlay);
+      const delayMs = Math.max(0, (playTime - ctx.currentTime) * 1000);
+      setTimeout(() => {
+        if (this.isRunning && this.onStepChange) this.onStepChange(stepToPlay);
+      }, delayMs);
 
       this.nextNoteTime += stepDur;
       this.currentStep = (this.currentStep + 1) % 16;
@@ -54,8 +57,8 @@ export class StepScheduler {
 
     for (const def of TRACK_DEFS) {
       const tr = state.tracks[def.id];
+      if (tr.mute) continue;
       if (anySolo && !tr.solo) continue;
-      if (tr.mute && !tr.solo) continue;
 
       const deg = tr.steps[stepIdx];
       if (deg === undefined || deg < 0) continue;
