@@ -358,6 +358,7 @@ function renderSculptor() {
       synth.ensureContext();
       audioHint.classList.add('hidden');
       pushHistory();
+      track.setPointerCapture(e.pointerId);
       updateFromPointer(e.clientY);
       const onMove = (ev) => updateFromPointer(ev.clientY);
       const onUp = () => {
