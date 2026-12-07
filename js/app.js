@@ -327,6 +327,75 @@ function renderSculptor() {
   vibratoVal.textContent = `${(patch.vibrato / 10).toFixed(1)}%`;
 
   partialsRack.innerHTML = '';
+  for (let i = 0; i < 8; i++) {
+    const col = document.createElement('div');
+    col.className = 'partial-col';
+
+    const ratioLbl = document.createElement('div');
+    ratioLbl.className = 'partial-ratio';
+    ratioLbl.textContent = `${Number((patch.ratios[i] || i + 1).toFixed(2))}×`;
+
+    const track = document.createElement('div');
+    track.className = 'pillar-track';
+    const fill = document.createElement('div');
+    fill.className = 'pillar-fill';
+    fill.style.height = `${Math.round((patch.amps[i] || 0) * 100)}%`;
+    track.appendChild(fill);
+
+    const pct = document.createElement('div');
+    pct.className = 'pillar-pct';
+    pct.textContent = `${Math.round((patch.amps[i] || 0) * 100)}%`;
+
+    const updateFromPointer = (clientY) => {
+      const rect = track.getBoundingClientRect();
+      const v = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
+      patch.amps[i] = Math.round(v * 100) / 100;
+      fill.style.height = `${Math.round(patch.amps[i] * 100)}%`;
+      pct.textContent = `${Math.round(patch.amps[i] * 100)}%`;
+    };
+
+    track.addEventListener('pointerdown', (e) => {
+      synth.ensureContext();
+      audioHint.classList.add('hidden');
+      pushHistory();
+      updateFromPointer(e.clientY);
+      const onMove = (ev) => updateFromPointer(ev.clientY);
+      const onUp = () => {
+        track.removeEventListener('pointermove', onMove);
+        track.removeEventListener('pointerup', onUp);
+        persist();
+        if (!scheduler.isRunning) auditionTrack();
+      };
+      track.addEventListener('pointermove', onMove);
+      track.addEventListener('pointerup', onUp);
+    });
+
+    const decayWrap = document.createElement('div');
+    decayWrap.className = 'decay-wrap';
+    const dSlider = document.createElement('input');
+    dSlider.type = 'range';
+    dSlider.className = 'decay-slider';
+    dSlider.min = '0.03';
+    dSlider.max = '1.6';
+    dSlider.step = '0.01';
+    dSlider.value = String(patch.decays[i] || 0.35);
+    const dLbl = document.createElement('span');
+    dLbl.className = 'decay-lbl';
+    dLbl.textContent = `${Number(dSlider.value).toFixed(2)}s`;
+
+    dSlider.oninput = () => {
+      patch.decays[i] = Number(dSlider.value);
+      dLbl.textContent = `${patch.decays[i].toFixed(2)}s`;
+    };
+    dSlider.onchange = () => {
+      persist();
+      if (!scheduler.isRunning) auditionTrack();
+    };
+
+    decayWrap.append(dSlider, dLbl);
+    col.append(ratioLbl, track, pct, decayWrap);
+    partialsRack.appendChild(col);
+  }
 }
 
 function togglePlay() {
