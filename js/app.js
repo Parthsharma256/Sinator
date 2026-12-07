@@ -269,9 +269,16 @@ function renderSequencerGrid() {
 
       cell.onclick = () => {
         synth.ensureContext();
+        audioHint.classList.add('hidden');
         pushHistory();
         ui.selectedTrack = def.id;
-        tr.steps[s] = def.id === 'kick' ? (tr.steps[s] >= 0 ? -1 : 0) : ui.paintDegree;
+        if (def.id === 'kick') {
+          tr.steps[s] = tr.steps[s] >= 0 ? -1 : 0;
+        } else if (tr.steps[s] === ui.paintDegree) {
+          tr.steps[s] = -1;
+        } else {
+          tr.steps[s] = ui.paintDegree;
+        }
         persist();
         renderSequencerGrid();
       };
