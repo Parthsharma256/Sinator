@@ -169,9 +169,88 @@ function auditionTrack(trackId = ui.selectedTrack) {
   }
 }
 
-function renderDegreeStrip() {}
-function renderSequencerGrid() {}
-function updatePlayheadCells() {}
+function renderDegreeStrip() {
+  degreeStrip.innerHTML = '';
+  const sc = SCALES[state.scale] || SCALES.d_minor_pent;
+  sc.notes.slice(0, 8).forEach((note, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'deg-btn' + (ui.paintDegree === idx ? ' active' : '');
+    btn.textContent = note.name;
+    btn.onclick = () => {
+      ui.paintDegree = idx;
+      renderDegreeStrip();
+      auditionTrack(ui.selectedTrack === 'kick' ? 'lead' : ui.selectedTrack);
+    };
+    degreeStrip.appendChild(btn);
+  });
+}
+
+function renderSequencerGrid() {
+  seqGrid.innerHTML = '';
+  const sc = SCALES[state.scale] || SCALES.d_minor_pent;
+
+  for (const def of TRACK_DEFS) {
+    const tr = state.tracks[def.id];
+    const row = document.createElement('div');
+    row.className = 'track-row' + (ui.selectedTrack === def.id ? ' selected' : '');
+
+    const meta = document.createElement('div');
+    meta.className = 'track-meta';
+
+    const badge = document.createElement('button');
+    badge.type = 'button';
+    badge.className = 'track-badge';
+    badge.innerHTML = `<span class="track-dot" style="background:${def.color}"></span><span>${def.name}</span>`;
+    badge.onclick = () => {
+      ui.selectedTrack = def.id;
+      renderSequencerGrid();
+      renderSculptor();
+    };
+
+    meta.append(badge);
+    row.appendChild(meta);
+
+    for (let s = 0; s < 16; s++) {
+      const deg = tr.steps[s];
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.dataset.step = String(s);
+      cell.className = 'step-cell'
+        + (s % 4 === 0 ? ' beat-start' : '')
+        + (deg >= 0 ? ' on' : '')
+        + (ui.playheadStep === s ? ' playhead' : '');
+
+      if (deg >= 0) {
+        cell.style.background = def.color;
+        cell.textContent = def.id === 'kick'
+          ? '●'
+          : (sc.notes[deg % sc.notes.length]?.name || '●');
+      } else {
+        cell.textContent = s % 4 === 0 ? String(s / 4 + 1) : '';
+      }
+
+      cell.onclick = () => {
+        synth.ensureContext();
+        pushHistory();
+        ui.selectedTrack = def.id;
+        tr.steps[s] = def.id === 'kick' ? (tr.steps[s] >= 0 ? -1 : 0) : ui.paintDegree;
+        persist();
+        renderSequencerGrid();
+      };
+      row.appendChild(cell);
+    }
+
+    seqGrid.appendChild(row);
+  }
+}
+
+function updatePlayheadCells() {
+  const cells = seqGrid.querySelectorAll('.step-cell');
+  for (const c of cells) {
+    c.classList.toggle('playhead', Number(c.dataset.step) === ui.playheadStep);
+  }
+}
 
 function renderSculptor() {}
 
