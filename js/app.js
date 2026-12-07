@@ -208,7 +208,44 @@ function renderSequencerGrid() {
       renderSculptor();
     };
 
-    meta.append(badge);
+    const muteBtn = document.createElement('button');
+    muteBtn.type = 'button';
+    muteBtn.className = 'ms-btn' + (tr.mute ? ' mute-on' : '');
+    muteBtn.textContent = 'M';
+    muteBtn.title = `Mute ${def.name}`;
+    muteBtn.onclick = () => {
+      pushHistory();
+      tr.mute = !tr.mute;
+      persist();
+      renderSequencerGrid();
+    };
+
+    const soloBtn = document.createElement('button');
+    soloBtn.type = 'button';
+    soloBtn.className = 'ms-btn' + (tr.solo ? ' solo-on' : '');
+    soloBtn.textContent = 'S';
+    soloBtn.title = `Solo ${def.name}`;
+    soloBtn.onclick = () => {
+      pushHistory();
+      tr.solo = !tr.solo;
+      persist();
+      renderSequencerGrid();
+    };
+
+    const vol = document.createElement('input');
+    vol.type = 'range';
+    vol.className = 'track-vol';
+    vol.min = '0';
+    vol.max = '1';
+    vol.step = '0.02';
+    vol.value = String(tr.vol);
+    vol.title = `${def.name} Volume`;
+    vol.oninput = () => {
+      tr.vol = Number(vol.value);
+    };
+    vol.onchange = () => persist();
+
+    meta.append(badge, muteBtn, soloBtn, vol);
     row.appendChild(meta);
 
     for (let s = 0; s < 16; s++) {
@@ -305,6 +342,37 @@ echoBtn.addEventListener('click', () => {
 
 tabSeqBtn.addEventListener('click', () => setTab('sequencer'));
 tabSculptBtn.addEventListener('click', () => setTab('sculptor'));
+
+auditionTrackBtn.addEventListener('click', () => auditionTrack());
+auditionSculptBtn.addEventListener('click', () => auditionTrack());
+
+clearTrackBtn.addEventListener('click', () => {
+  pushHistory();
+  state.tracks[ui.selectedTrack].steps = new Array(16).fill(-1);
+  persist();
+  renderSequencerGrid();
+  showToast(`Cleared ${ui.selectedTrack} steps`);
+});
+
+randTrackBtn.addEventListener('click', () => {
+  pushHistory();
+  const id = ui.selectedTrack;
+  const steps = new Array(16).fill(-1);
+  if (id === 'kick') {
+    for (let i = 0; i < 16; i++) {
+      if (i % 4 === 0 || (Math.random() < 0.18 && i % 2 === 0)) steps[i] = 0;
+    }
+  } else {
+    const density = id === 'chords' ? 0.25 : 0.44;
+    for (let i = 0; i < 16; i++) {
+      if (Math.random() < density) steps[i] = Math.floor(Math.random() * 6);
+    }
+  }
+  state.tracks[id].steps = steps;
+  persist();
+  renderSequencerGrid();
+  showToast(`Shuffled ${id} pattern`);
+});
 
 // Scope ResizeObserver
 function resizeScope() {
