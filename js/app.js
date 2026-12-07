@@ -296,7 +296,38 @@ function updatePlayheadCells() {
   }
 }
 
-function renderSculptor() {}
+function renderSculptor() {
+  const tr = state.tracks[ui.selectedTrack];
+  const patch = tr.patch;
+
+  sculptTrackPills.innerHTML = '';
+  for (const def of TRACK_DEFS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-mini' + (ui.selectedTrack === def.id ? ' btn-primary' : '');
+    b.innerHTML = `<span class="track-dot" style="background:${ui.selectedTrack === def.id ? '#FFF' : def.color}"></span>${def.name}`;
+    b.onclick = () => {
+      ui.selectedTrack = def.id;
+      renderSculptor();
+      renderSequencerGrid();
+    };
+    sculptTrackPills.appendChild(b);
+  }
+
+  patchSelect.value = patch.patchKey || 'rhodes';
+  ratioModeSelect.value = patch.ratioMode || 'harmonic';
+
+  attackInput.value = String(patch.attackMs);
+  attackVal.textContent = `${patch.attackMs} ms`;
+  pitchDropInput.value = String(patch.pitchDropHz);
+  pitchDropVal.textContent = `${patch.pitchDropHz} Hz`;
+  dropTimeInput.value = String(patch.dropTimeMs);
+  dropTimeVal.textContent = `${patch.dropTimeMs} ms`;
+  vibratoInput.value = String(patch.vibrato);
+  vibratoVal.textContent = `${(patch.vibrato / 10).toFixed(1)}%`;
+
+  partialsRack.innerHTML = '';
+}
 
 function togglePlay() {
   synth.ensureContext();
@@ -380,6 +411,50 @@ randTrackBtn.addEventListener('click', () => {
   renderSequencerGrid();
   showToast(`Shuffled ${id} pattern`);
 });
+
+patchSelect.addEventListener('change', () => {
+  pushHistory();
+  state.tracks[ui.selectedTrack].patch = clonePatch(patchSelect.value);
+  persist();
+  renderSculptor();
+  if (!scheduler.isRunning) auditionTrack();
+  showToast(`Applied ${PATCHES[patchSelect.value].name}`);
+});
+
+ratioModeSelect.addEventListener('change', () => {
+  pushHistory();
+  const mode = ratioModeSelect.value;
+  const p = state.tracks[ui.selectedTrack].patch;
+  p.ratioMode = mode;
+  p.ratios = [...(RATIO_SERIES[mode] || RATIO_SERIES.harmonic)];
+  persist();
+  renderSculptor();
+  if (!scheduler.isRunning) auditionTrack();
+});
+
+attackInput.addEventListener('input', () => {
+  state.tracks[ui.selectedTrack].patch.attackMs = Number(attackInput.value);
+  attackVal.textContent = `${attackInput.value} ms`;
+});
+attackInput.addEventListener('change', persist);
+
+pitchDropInput.addEventListener('input', () => {
+  state.tracks[ui.selectedTrack].patch.pitchDropHz = Number(pitchDropInput.value);
+  pitchDropVal.textContent = `${pitchDropInput.value} Hz`;
+});
+pitchDropInput.addEventListener('change', persist);
+
+dropTimeInput.addEventListener('input', () => {
+  state.tracks[ui.selectedTrack].patch.dropTimeMs = Number(dropTimeInput.value);
+  dropTimeVal.textContent = `${dropTimeInput.value} ms`;
+});
+dropTimeInput.addEventListener('change', persist);
+
+vibratoInput.addEventListener('input', () => {
+  state.tracks[ui.selectedTrack].patch.vibrato = Number(vibratoInput.value);
+  vibratoVal.textContent = `${(Number(vibratoInput.value) / 10).toFixed(1)}%`;
+});
+vibratoInput.addEventListener('change', persist);
 
 // Scope ResizeObserver
 function resizeScope() {
