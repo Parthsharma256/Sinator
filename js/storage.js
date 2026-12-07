@@ -9,6 +9,30 @@ export function cloneStateData(state) {
   }));
 }
 
+export function encodeShareHash(state) {
+  const payload = JSON.stringify(cloneStateData(state));
+  const bytes = new TextEncoder().encode(payload);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return '#s=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeShareHash(hash) {
+  if (!hash || !hash.startsWith('#s=')) return null;
+  try {
+    let b64 = hash.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    if (!parsed || !parsed.tracks || !parsed.tracks.kick) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function saveLocal(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cloneStateData(state)));

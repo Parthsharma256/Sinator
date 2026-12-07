@@ -6,7 +6,9 @@ import { FourierScope } from './scope.js';
 import {
   cloneStateData,
   saveLocal,
-  loadLocal
+  loadLocal,
+  encodeShareHash,
+  decodeShareHash
 } from './storage.js';
 
 const playBtn = document.getElementById('playBtn');
@@ -79,6 +81,8 @@ const scope = new FourierScope(scopeCanvas);
 function showToast() {}
 
 function loadInitialState() {
+  const fromHash = decodeShareHash(window.location.hash);
+  if (fromHash) return fromHash;
   const fromLocal = loadLocal();
   if (fromLocal) return fromLocal;
   return instantiateGroove(GROOVES[0]);
@@ -535,6 +539,22 @@ vibratoInput.addEventListener('input', () => {
   vibratoVal.textContent = `${(Number(vibratoInput.value) / 10).toFixed(1)}%`;
 });
 vibratoInput.addEventListener('change', persist);
+
+shareBtn.addEventListener('click', async () => {
+  const hash = encodeShareHash(state);
+  try {
+    window.history.replaceState(null, '', hash);
+  } catch {
+    // Ignore iframe history restrictions
+  }
+  const url = window.location.href.split('#')[0] + hash;
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Share URL copied to clipboard');
+  } catch {
+    showToast('URL hash updated in address bar');
+  }
+});
 
 // Scope ResizeObserver
 function resizeScope() {
