@@ -188,6 +188,45 @@ function togglePlay() {
   syncTransportUI();
 }
 
+playBtn.addEventListener('click', togglePlay);
+
+bpmInput.addEventListener('input', () => {
+  state.bpm = Number(bpmInput.value);
+  bpmVal.textContent = String(state.bpm);
+  synth.setBpm(state.bpm);
+});
+bpmInput.addEventListener('change', persist);
+
+scaleSelect.addEventListener('change', () => {
+  pushHistory();
+  state.scale = scaleSelect.value;
+  persist();
+  renderDegreeStrip();
+  renderSequencerGrid();
+});
+
+grooveSelect.addEventListener('change', () => {
+  const g = GROOVES.find((x) => x.id === grooveSelect.value);
+  if (!g) return;
+  pushHistory();
+  Object.assign(state, instantiateGroove(g));
+  syncTransportUI();
+  renderDegreeStrip();
+  renderSequencerGrid();
+  renderSculptor();
+  persist();
+  showToast(`Loaded "${g.name}"`);
+});
+
+echoBtn.addEventListener('click', () => {
+  state.echo = !state.echo;
+  syncTransportUI();
+  persist();
+});
+
+tabSeqBtn.addEventListener('click', () => setTab('sequencer'));
+tabSculptBtn.addEventListener('click', () => setTab('sculptor'));
+
 // Scope ResizeObserver
 function resizeScope() {
   const rect = scopeWrap.getBoundingClientRect();
