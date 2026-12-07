@@ -3,6 +3,11 @@ import { TRACK_DEFS, PATCHES, RATIO_SERIES, GROOVES, clonePatch, instantiateGroo
 import { SineSynth } from './synth.js';
 import { StepScheduler } from './scheduler.js';
 import { FourierScope } from './scope.js';
+import {
+  cloneStateData,
+  saveLocal,
+  loadLocal
+} from './storage.js';
 
 const playBtn = document.getElementById('playBtn');
 const playIcon = document.getElementById('playIcon');
@@ -74,6 +79,8 @@ const scope = new FourierScope(scopeCanvas);
 function showToast() {}
 
 function loadInitialState() {
+  const fromLocal = loadLocal();
+  if (fromLocal) return fromLocal;
   return instantiateGroove(GROOVES[0]);
 }
 
@@ -119,7 +126,10 @@ for (const [k, p] of Object.entries(PATCHES)) {
 }
 
 function pushHistory() {}
-function persist() {}
+
+function persist() {
+  saveLocal(state);
+}
 
 function syncTransportUI() {
   bpmInput.value = String(state.bpm);
