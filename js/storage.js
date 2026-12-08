@@ -42,9 +42,15 @@ export function saveLocal(state) {
 }
 
 export function loadLocal() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return null;
-  return JSON.parse(raw);
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.tracks || !parsed.tracks.kick) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
 }
 
 export class HistoryStack {
@@ -56,6 +62,7 @@ export class HistoryStack {
 
   push(snapshot) {
     const str = JSON.stringify(snapshot);
+    if (this.undoStack.length && this.undoStack[this.undoStack.length - 1] === str) return;
     this.undoStack.push(str);
     if (this.undoStack.length > this.limit) this.undoStack.shift();
     this.redoStack = [];
