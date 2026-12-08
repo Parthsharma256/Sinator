@@ -153,7 +153,14 @@ function syncTransportUI() {
   synth.setEcho(Boolean(state.echo));
 }
 
-function setXray() {}
+function setXray(enabled) {
+  ui.xray = enabled;
+  scope.setXray(enabled);
+  xrayBtn.classList.toggle('active', enabled);
+  xrayBtn.setAttribute('aria-pressed', String(enabled));
+  hudMode.textContent = enabled ? 'X-RAY: 8 SINES' : 'SUMMED WAVE';
+  hudMode.classList.toggle('xray-on', enabled);
+}
 
 function setTab(tabName) {
   ui.tab = tabName;
@@ -466,6 +473,11 @@ echoBtn.addEventListener('click', () => {
   persist();
 });
 
+xrayBtn.addEventListener('click', () => setXray(!ui.xray));
+scopeSource.addEventListener('change', () => {
+  ui.scopeSource = scopeSource.value;
+});
+
 tabSeqBtn.addEventListener('click', () => setTab('sequencer'));
 tabSculptBtn.addEventListener('click', () => setTab('sculptor'));
 
@@ -599,7 +611,8 @@ let lastTs = performance.now();
 function loop(ts) {
   const dt = Math.min(0.05, (ts - lastTs) / 1000);
   lastTs = ts;
-  scope.draw(dt, synth, state, ui);
+  const activeCount = scope.draw(dt, synth, state, ui);
+  hudSines.textContent = `SINES ${String(activeCount).padStart(2, '0')}`;
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
