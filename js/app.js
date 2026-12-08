@@ -3,6 +3,7 @@ import { TRACK_DEFS, PATCHES, RATIO_SERIES, GROOVES, clonePatch, instantiateGroo
 import { SineSynth } from './synth.js';
 import { StepScheduler } from './scheduler.js';
 import { FourierScope } from './scope.js';
+import { exportOfflineWav } from './export.js';
 import {
   cloneStateData,
   saveLocal,
@@ -576,6 +577,20 @@ redoBtn.addEventListener('click', () => {
   renderSequencerGrid();
   renderSculptor();
   persist();
+});
+
+wavBtn.addEventListener('click', async () => {
+  wavBtn.disabled = true;
+  wavBtn.textContent = 'Rendering…';
+  try {
+    const bytes = await exportOfflineWav(state, scheduler);
+    showToast(`Exported 2-bar WAV (${Math.round(bytes / 1024)} KB)`);
+  } catch (err) {
+    showToast(err && err.message ? err.message : 'WAV export failed');
+  } finally {
+    wavBtn.disabled = false;
+    wavBtn.textContent = 'Export .wav';
+  }
 });
 
 shareBtn.addEventListener('click', async () => {
