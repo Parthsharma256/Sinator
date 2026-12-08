@@ -82,7 +82,13 @@ const scope = new FourierScope(scopeCanvas);
 const history = new HistoryStack(40);
 const recorder = new ScopeRecorder();
 
-function showToast() {}
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
 
 function loadInitialState() {
   const fromHash = decodeShareHash(window.location.hash);
