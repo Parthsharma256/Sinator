@@ -84,3 +84,76 @@ export async function exportOfflineWav(state, scheduler) {
   return blob.size;
 }
 
+const MIME_CANDIDATES = [
+  'video/webm;codecs=vp9,opus',
+  'video/webm;codecs=vp8,opus',
+  'video/webm;codecs=vp8',
+  'video/webm'
+];
+
+export class ScopeRecorder {
+  constructor() {
+    this.recorder = null;
+    this.chunks = [];
+    this.isRecording = false;
+    this.startedAt = 0;
+    this.timerId = null;
+  }
+
+  start(canvas, audioStream, { onTick, onFinish, onError }) {
+    if (this.isRecording) return;
+    if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+      if (onError) onError('MediaRecorder is unavailable in this browser.');
+      return;
+    }
+
+    try {
+      const vStream = canvas.captureStream(30);
+      const tracks = [...vStream.getVideoTracks()];
+      if (audioStream) tracks.push(...audioStream.getAudioTracks());
+      const combined = new MediaStream(tracks);
+
+      let mimeType = '';
+      for (const cand of MIME_CANDIDATES) {
+        if (MediaRecorder.isTypeSupported(cand)) {
+          mimeType = cand;
+          break;
+        }
+      }
+
+      this.chunks = [];
+      this.recorder = new MediaRecorder(combined, mimeType ? { mimeType, videoBitsPerSecond: 3000000 } : {});
+      this.recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) this.chunks.push(ev.data);
+      };
+      this.recorder.onstop = () => {
+        this.isRecording = false;
+        const blob = new Blob(this.chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sinator-xray-${Date.now().toString(36)}.webm`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        if (onFinish) onFinish(blob.size);
+      };
+
+      this.recorder.start(250);
+      this.isRecording = true;
+      this.startedAt = performance.now();
+      this.timerId = setInterval(() => {
+        const sec = Math.floor((performance.now() - this.startedAt) / 1000);
+        if (onTick) onTick(sec);
+      }, 250);
+    } catch (err) {
+      this.isRecording = false;
+      if (onError) onError(err && err.message ? err.message : 'Recording failed.');
+    }
+  }
+
+  stop() {
+    if (this.recorder && this.isRecording) this.recorder.stop();
+  }
+}

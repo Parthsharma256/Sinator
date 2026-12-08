@@ -3,7 +3,7 @@ import { TRACK_DEFS, PATCHES, RATIO_SERIES, GROOVES, clonePatch, instantiateGroo
 import { SineSynth } from './synth.js';
 import { StepScheduler } from './scheduler.js';
 import { FourierScope } from './scope.js';
-import { exportOfflineWav } from './export.js';
+import { exportOfflineWav, ScopeRecorder } from './export.js';
 import {
   cloneStateData,
   saveLocal,
@@ -80,6 +80,7 @@ const guideNextBtn = document.getElementById('guideNextBtn');
 const synth = new SineSynth();
 const scope = new FourierScope(scopeCanvas);
 const history = new HistoryStack(40);
+const recorder = new ScopeRecorder();
 
 function showToast() {}
 
@@ -592,6 +593,40 @@ wavBtn.addEventListener('click', async () => {
     wavBtn.textContent = 'Export .wav';
   }
 });
+
+function toggleWebmRecord() {
+  synth.ensureContext();
+  audioHint.classList.add('hidden');
+  if (recorder.isRecording) {
+    recorder.stop();
+    return;
+  }
+  if (!scheduler.isRunning) {
+    scheduler.start();
+    syncTransportUI();
+  }
+  webmBtn.classList.add('recording');
+  webmLabel.textContent = '00:00';
+  recorder.start(scopeCanvas, synth.getRecordStream(), {
+    onTick: (sec) => {
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      webmLabel.textContent = `${mm}:${ss}`;
+    },
+    onFinish: (bytes) => {
+      webmBtn.classList.remove('recording');
+      webmLabel.textContent = 'Rec .webm';
+      showToast(`Saved .webm (${Math.max(1, Math.round(bytes / 1024))} KB)`);
+    },
+    onError: (msg) => {
+      webmBtn.classList.remove('recording');
+      webmLabel.textContent = 'Rec .webm';
+      showToast(msg);
+    }
+  });
+}
+
+webmBtn.addEventListener('click', toggleWebmRecord);
 
 shareBtn.addEventListener('click', async () => {
   const hash = encodeShareHash(state);
