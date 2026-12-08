@@ -52,7 +52,7 @@ export async function exportOfflineWav(state, scheduler) {
 
   const sampleRate = 44100;
   const stepDur = 60 / Math.max(50, state.bpm) / 4;
-  const totalSec = stepDur * 32;
+  const totalSec = stepDur * 32 + 0.6;
   const offline = new OfflineCtx(2, Math.ceil(totalSec * sampleRate), sampleRate);
 
   const limiter = offline.createDynamicsCompressor();
@@ -127,6 +127,7 @@ export class ScopeRecorder {
         if (ev.data && ev.data.size > 0) this.chunks.push(ev.data);
       };
       this.recorder.onstop = () => {
+        clearInterval(this.timerId);
         this.isRecording = false;
         const blob = new Blob(this.chunks, { type: mimeType || 'video/webm' });
         const url = URL.createObjectURL(blob);
