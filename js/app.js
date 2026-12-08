@@ -8,7 +8,8 @@ import {
   saveLocal,
   loadLocal,
   encodeShareHash,
-  decodeShareHash
+  decodeShareHash,
+  HistoryStack
 } from './storage.js';
 
 const playBtn = document.getElementById('playBtn');
@@ -77,6 +78,7 @@ const guideNextBtn = document.getElementById('guideNextBtn');
 
 const synth = new SineSynth();
 const scope = new FourierScope(scopeCanvas);
+const history = new HistoryStack(40);
 
 function showToast() {}
 
@@ -129,7 +131,9 @@ for (const [k, p] of Object.entries(PATCHES)) {
   patchSelect.appendChild(o);
 }
 
-function pushHistory() {}
+function pushHistory() {
+  history.push(cloneStateData(state));
+}
 
 function persist() {
   saveLocal(state);
@@ -539,6 +543,28 @@ vibratoInput.addEventListener('input', () => {
   vibratoVal.textContent = `${(Number(vibratoInput.value) / 10).toFixed(1)}%`;
 });
 vibratoInput.addEventListener('change', persist);
+
+undoBtn.addEventListener('click', () => {
+  const prev = history.undo(cloneStateData(state));
+  if (!prev) return;
+  Object.assign(state, prev);
+  syncTransportUI();
+  renderDegreeStrip();
+  renderSequencerGrid();
+  renderSculptor();
+  persist();
+});
+
+redoBtn.addEventListener('click', () => {
+  const next = history.redo(cloneStateData(state));
+  if (!next) return;
+  Object.assign(state, next);
+  syncTransportUI();
+  renderDegreeStrip();
+  renderSequencerGrid();
+  renderSculptor();
+  persist();
+});
 
 shareBtn.addEventListener('click', async () => {
   const hash = encodeShareHash(state);
