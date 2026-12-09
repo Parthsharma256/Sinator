@@ -238,6 +238,21 @@ const GUIDE_ACTS = [
         }
       }
     ]
+  },
+  {
+    act: 'ACT IV / IV — BUILD, RECORD, FLEX',
+    title: 'Zero servers. Zero logins. Just vibes.',
+    copy: 'Paint a 4-track beat in Sequencer (1)—every note is locked to a musical scale so you literally cannot hit a bad note. When it slaps, hit Export .wav for a crisp loop, Rec .webm to record the X-Ray waves dancing with your beat, or Share URL to cram your whole song into one Discord link.',
+    callout: 'SHORTCUTS: [Space] Play · [X] X-Ray · [1/2] Switch Tabs · [A] Test Sound · [R] Rec .webm',
+    demos: [
+      {
+        label: 'Smash Play & Question Reality',
+        run: () => {
+          closeGuide();
+          if (!scheduler.isRunning) togglePlay();
+        }
+      }
+    ]
   }
 ];
 
