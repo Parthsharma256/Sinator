@@ -202,6 +202,103 @@ function auditionTrack(trackId = ui.selectedTrack) {
   }
 }
 
+// 4-Act "What's Happening?" Walkthrough
+const GUIDE_ACTS = [
+  {
+    act: 'ACT I / IV — THE LITERAL SIN',
+    title: 'Everything—LIKE EVERYTHING—is a sine wave.',
+    copy: 'Zero drums. Zero mp3s. Zero samples. Zero audio files. Literally NOTHING in this entire app exists except ONE humble math curve: sin(x). If you hear a bassline, a Rhodes piano, or an 808 kick... congrats, you are getting gaslit by trigonometry.',
+    callout: 'Wait... then what is actually hitting your speakers right now?? Just pure sine waves stacked on top of each other. Pure math and sine!!',
+    demos: [
+      { label: 'Fire Pure-Sine 808 Kick', run: () => auditionTrack('kick') },
+      { label: 'Pluck Pure-Sine Rhodes', run: () => auditionTrack('chords') }
+    ]
+  },
+  {
+    act: 'ACT II / IV — STATS FOR NERDS',
+    title: 'How 8 naked waves fool your brain',
+    copy: 'In 1822, Joseph Fourier proved that ANY sound in the universe can be built by adding pure sine waves together. Stack a fundamental (1×) with faster overtones (2×, 3×, 7×), let each fade at its own speed, and BOOM! Your brain swears it just heard the school bell ring or your crush say "I like you".... or maybe not....',
+    callout: '808 Kick = 1 sine wave nose-diving from 170 Hz to 52 Hz in 65ms. Glass Bell = weird ratios (1×, 2.76×, 5.4×) ringing out. Real world use case? NONE, literally none. +_+',
+    demos: [
+      { label: 'Open Fourier Sculptor', run: () => { closeGuide(); setTab('sculptor'); } }
+    ]
+  },
+  {
+    act: 'ACT III / IV — THE X-RAY EXPOSE',
+    title: 'Catch the math red-handed',
+    copy: 'Still do not believe it is all sine waves? Hit X-Ray Deconstruct (X) and watch the wave literally rip itself apart into 8 color-coded sine waves dancing live on screen. No hiding behind fake waveforms here.',
+    callout: 'PRO MOVE: Turn X-Ray ON, switch VIEW to "Active Track", then drag the 8 harmonic pillars up and down like a mad scientist.',
+    demos: [
+      {
+        label: 'Turn On X-Ray + Start Beat',
+        run: () => {
+          setXray(true);
+          if (!scheduler.isRunning) togglePlay();
+          closeGuide();
+        }
+      }
+    ]
+  }
+];
+
+function renderGuide() {
+  const step = GUIDE_ACTS[ui.guideStep];
+  guideAct.textContent = step.act;
+  guideTitle.textContent = step.title;
+  guideCopy.textContent = step.copy;
+  guideCallout.textContent = step.callout;
+
+  guideDemoRow.innerHTML = '';
+  for (const d of step.demos) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-mini';
+    b.textContent = d.label;
+    b.onclick = d.run;
+    guideDemoRow.appendChild(b);
+  }
+
+  guideDots.innerHTML = '';
+  GUIDE_ACTS.forEach((_, idx) => {
+    const dot = document.createElement('span');
+    dot.className = 'guide-dot' + (idx === ui.guideStep ? ' active' : '');
+    guideDots.appendChild(dot);
+  });
+
+  guidePrevBtn.disabled = ui.guideStep === 0;
+  guideNextBtn.textContent = ui.guideStep === GUIDE_ACTS.length - 1 ? 'Start Creating' : 'Next Act →';
+}
+
+function openGuide(startAct = 0) {
+  ui.guideStep = startAct;
+  renderGuide();
+  guideModal.classList.remove('hidden');
+}
+
+function closeGuide() {
+  guideModal.classList.add('hidden');
+}
+
+guideBtn.addEventListener('click', () => openGuide(0));
+guideCloseBtn.addEventListener('click', closeGuide);
+guideModal.addEventListener('click', (e) => {
+  if (e.target === guideModal) closeGuide();
+});
+guidePrevBtn.addEventListener('click', () => {
+  if (ui.guideStep > 0) {
+    ui.guideStep--;
+    renderGuide();
+  }
+});
+guideNextBtn.addEventListener('click', () => {
+  if (ui.guideStep < GUIDE_ACTS.length - 1) {
+    ui.guideStep++;
+    renderGuide();
+  } else {
+    closeGuide();
+  }
+});
+
 function renderDegreeStrip() {
   degreeStrip.innerHTML = '';
   const sc = SCALES[state.scale] || SCALES.d_minor_pent;
