@@ -655,7 +655,7 @@ function resizeScope() {
   const rect = scopeWrap.getBoundingClientRect();
   scope.resize(rect.width, rect.height);
 }
-window.addEventListener('resize', resizeScope);
+new ResizeObserver(resizeScope).observe(scopeWrap);
 resizeScope();
 
 syncTransportUI();

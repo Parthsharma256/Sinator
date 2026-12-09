@@ -846,7 +846,53 @@ body {
   transform: translateY(0);
 }
 
+/* Mobile-first natural scroll so nothing ever squishes */
 @media (max-width: 860px) {
-  .brand-sub, .keycap { display: none; }
-  .sculpt-body { grid-template-columns: 1fr; }
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .workspace {
+    flex: none;
+    overflow: visible;
+    padding-bottom: 28px;
+  }
+
+  .brand-sub,
+  .keycap {
+    display: none;
+  }
+
+  .brand {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .scope-canvas-wrap {
+    height: 144px;
+  }
+
+  .sculpt-body {
+    grid-template-columns: 1fr;
+  }
+
+  .partials-rack {
+    min-height: 274px;
+    padding: 12px 10px 14px;
+  }
+
+  .audio-hint {
+    white-space: normal;
+    text-align: center;
+    width: 92%;
+  }
 }
