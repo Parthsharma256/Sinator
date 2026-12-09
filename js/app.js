@@ -6,10 +6,10 @@ import { FourierScope } from './scope.js';
 import { exportOfflineWav, ScopeRecorder } from './export.js';
 import {
   cloneStateData,
-  saveLocal,
-  loadLocal,
   encodeShareHash,
   decodeShareHash,
+  saveLocal,
+  loadLocal,
   HistoryStack
 } from './storage.js';
 
@@ -759,6 +759,39 @@ shareBtn.addEventListener('click', async () => {
     showToast('Share URL copied to clipboard');
   } catch {
     showToast('URL hash updated in address bar');
+  }
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) {
+    closeGuide();
+    return;
+  }
+  if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.key === '?') {
+    if (guideModal.classList.contains('hidden')) openGuide(0);
+    else closeGuide();
+  } else if (e.key === 'x' || e.key === 'X') {
+    setXray(!ui.xray);
+  } else if (e.key === '1') {
+    setTab('sequencer');
+  } else if (e.key === '2') {
+    setTab('sculptor');
+  } else if (e.key === 'a' || e.key === 'A') {
+    auditionTrack();
+  } else if (e.key === 'r' || e.key === 'R') {
+    toggleWebmRecord();
+  } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) redoBtn.click();
+    else undoBtn.click();
+  } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+    e.preventDefault();
+    redoBtn.click();
   }
 });
 
