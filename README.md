@@ -24,7 +24,9 @@ So, here's the thing: Sine is math and I SUCK at math, so this literally took me
 
 ## Real world use case
 
-NONE, literally none. +\_+
+**NONE**, literally none. +\_+
+
+okay not exactly none but it's not worth it I would just say that...
 
 ## Features
 
