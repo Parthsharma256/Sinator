@@ -4,6 +4,10 @@ A LITERAL SIN.... I mean a Sine wave generator!! I mean everything LIKE EVERY \*
 
 From bassline to chord, bell, organ, and pad—all are sine waves. No audio files, no mp3s, no samples, nothing. JUST PURE MATH AND SINE!
 
+# Try on
+https://sinator-three.vercel.app
+or run locally (steps at end of README).
+
 ## Stats for nerds
 
 In 1822, Joseph Fourier proved that ANY sound in the universe can be built by adding pure sine waves together. Stack a fundamental (1×) with faster overtones (2×, 3×, 7×) and let each fade at its own speed and BOOM! Your brain swears it just heard the school bell ring or your crush say "I like you" to you.... or maybe not....
