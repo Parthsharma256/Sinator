@@ -1,5 +1,9 @@
 # SINATOR
 
+![screenshot](Screenshots/Screenshot_20261213-001903_Chrome.jpg)
+
+*PS:see more ss in screenshot/*
+
 A LITERAL SIN.... I mean a Sine wave generator!! I mean everything LIKE EVERY \*\*\*\*\*\*\* THING *(T&C apply please read the README carefully)* is a Sine wave.
 
 From bassline to chord, bell, organ, and pad—all are sine waves. No audio files, no mp3s, no samples, nothing. JUST PURE MATH AND SINE!
