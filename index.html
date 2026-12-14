@@ -6,8 +6,10 @@
   <title>SINATOR — Pure-Sine 4-Track Groovebox &amp; Fourier Sculptor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script defer src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -16,7 +18,9 @@
         <span class="brand-led" id="brandLed" aria-hidden="true"></span>
         <div class="brand-text">
           <h1 class="brand-title">SINATOR</h1>
-          <span class="brand-sub">100% PURE-SINE GROOVEBOX</span>
+          <svg class="brand-wave" viewBox="0 0 28 16" fill="none" aria-hidden="true">
+            <path d="M2 8C4.8 2 9.2 2 12 8C14.8 14 19.2 14 22 8C23.4 5 24.8 3.5 26 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
         </div>
       </div>
 
@@ -46,10 +50,10 @@
 
       <div class="control-group">
         <button class="btn btn-guide" id="guideBtn" type="button" title="What's happening here? (?)">
-          What's Happening? <kbd class="keycap">?</kbd>
+          <i data-lucide="help-circle" class="ui-ico" aria-hidden="true"></i>What's Happening? <kbd class="keycap">?</kbd>
         </button>
         <button class="btn" id="wavBtn" type="button" title="Render clean 2-bar 16-bit WAV loop">
-          Export .wav
+          <i data-lucide="download" class="ui-ico" aria-hidden="true"></i><span id="wavLabel">Export .wav</span>
         </button>
         <button class="btn btn-record" id="webmBtn" type="button" title="Record live scope + audio .webm (R)">
           <span class="rec-dot" aria-hidden="true"></span>
@@ -57,7 +61,7 @@
           <kbd class="keycap">R</kbd>
         </button>
         <button class="btn" id="shareBtn" type="button" title="Copy shareable URL">
-          Share URL
+          <i data-lucide="share-2" class="ui-ico" aria-hidden="true"></i>Share URL
         </button>
       </div>
     </header>
@@ -104,16 +108,16 @@
     <nav class="tab-bar" aria-label="Workspace Views">
       <div class="tab-group" role="tablist">
         <button class="tab-btn active" id="tabSeqBtn" data-tab="sequencer" role="tab" aria-selected="true" type="button">
-          Sequencer <kbd class="keycap">1</kbd>
+          <i data-lucide="grid-3x3" class="ui-ico" aria-hidden="true"></i>Sequencer <kbd class="keycap">1</kbd>
         </button>
         <button class="tab-btn" id="tabSculptBtn" data-tab="sculptor" role="tab" aria-selected="false" type="button">
-          Fourier Sculptor <kbd class="keycap">2</kbd>
+          <i data-lucide="sliders-vertical" class="ui-ico" aria-hidden="true"></i>Fourier Sculptor <kbd class="keycap">2</kbd>
         </button>
       </div>
 
       <div class="tab-actions">
-        <button class="btn btn-mini" id="undoBtn" type="button" title="Undo (Ctrl+Z)">Undo</button>
-        <button class="btn btn-mini" id="redoBtn" type="button" title="Redo (Ctrl+Y)">Redo</button>
+        <button class="btn btn-mini" id="undoBtn" type="button" title="Undo (Ctrl+Z)"><i data-lucide="undo-2" class="ui-ico" aria-hidden="true"></i>Undo</button>
+        <button class="btn btn-mini" id="redoBtn" type="button" title="Redo (Ctrl+Y)"><i data-lucide="redo-2" class="ui-ico" aria-hidden="true"></i>Redo</button>
       </div>
     </nav>
 
@@ -128,13 +132,13 @@
           </div>
           <div class="seq-track-tools">
             <button class="btn btn-mini" id="auditionTrackBtn" type="button" title="Audition selected track (A)">
-              Test Sound <kbd class="keycap">A</kbd>
+              <i data-lucide="volume-2" class="ui-ico" aria-hidden="true"></i>Test Sound <kbd class="keycap">A</kbd>
             </button>
             <button class="btn btn-mini" id="randTrackBtn" type="button" title="Generate musical pattern for selected track">
-              Shuffle Track
+              <i data-lucide="shuffle" class="ui-ico" aria-hidden="true"></i>Shuffle Track
             </button>
             <button class="btn btn-mini btn-danger" id="clearTrackBtn" type="button" title="Clear steps on selected track">
-              Clear Track
+              <i data-lucide="trash-2" class="ui-ico" aria-hidden="true"></i>Clear Track
             </button>
           </div>
         </div>
@@ -167,7 +171,7 @@
             </div>
 
             <button class="btn btn-primary" id="auditionSculptBtn" type="button" title="Play active patch (A)">
-              Audition <kbd class="keycap">A</kbd>
+              <i data-lucide="volume-2" class="ui-ico" aria-hidden="true"></i>Audition <kbd class="keycap">A</kbd>
             </button>
           </div>
         </div>

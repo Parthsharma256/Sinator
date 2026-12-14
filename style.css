@@ -76,6 +76,14 @@ input:focus-visible {
   display: none !important;
 }
 
+.ui-ico {
+  width: 13.5px;
+  height: 13.5px;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
 .app-shell {
   max-width: 1320px;
   margin: 14px auto 20px;
@@ -138,13 +146,12 @@ input:focus-visible {
   color: var(--ink);
 }
 
-.brand-sub {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.09em;
-  color: var(--ink-mute);
-  margin-top: 2px;
+.brand-wave {
+  width: 22px;
+  height: 14px;
+  color: var(--ink);
+  opacity: 0.88;
+  flex-shrink: 0;
 }
 
 .control-group {
@@ -202,6 +209,11 @@ input:focus-visible {
 .btn-primary:hover:not(:disabled) {
   background: var(--ivory-hover);
   border-color: var(--ivory-hover);
+}
+
+.btn-primary .ui-ico {
+  color: var(--on-ivory);
+  opacity: 1;
 }
 
 .btn-primary .keycap {
@@ -1155,7 +1167,6 @@ input[type="range"]::-moz-range-thumb {
     max-width: 46px;
   }
 
-  .brand-sub,
   .keycap {
     display: none;
   }
