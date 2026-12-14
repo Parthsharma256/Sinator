@@ -170,6 +170,25 @@ function setXray(enabled) {
   hudMode.classList.toggle('xray-on', enabled);
 }
 
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function animateReveal(el, yOffset = 6) {
+  if (!el || !window.gsap || prefersReducedMotion()) return;
+  window.gsap.fromTo(
+    el,
+    { opacity: 0, y: yOffset },
+    { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out', clearProps: 'opacity,transform' }
+  );
+}
+
+function initIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
 function setTab(tabName) {
   ui.tab = tabName;
   const isSeq = tabName === 'sequencer';
@@ -180,6 +199,7 @@ function setTab(tabName) {
   tabSculptBtn.classList.toggle('active', !isSeq);
   tabSculptBtn.setAttribute('aria-selected', String(!isSeq));
   if (!isSeq) renderSculptor();
+  animateReveal(isSeq ? sequencerView : sculptorView, 5);
 }
 
 function auditionTrack(trackId = ui.selectedTrack) {
@@ -288,6 +308,7 @@ function openGuide(startAct = 0) {
   ui.guideStep = startAct;
   renderGuide();
   guideModal.classList.remove('hidden');
+  animateReveal(guideModal.querySelector('.guide-card'), 10);
 }
 
 function closeGuide() {
@@ -450,7 +471,7 @@ function renderSculptor() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn btn-mini' + (ui.selectedTrack === def.id ? ' btn-primary' : '');
-    b.innerHTML = `<span class="track-dot" style="background:${ui.selectedTrack === def.id ? '#FFF' : def.color}"></span>${def.name}`;
+    b.innerHTML = `<span class="track-dot" style="background:${ui.selectedTrack === def.id ? '#101012' : def.color}"></span>${def.name}`;
     b.onclick = () => {
       ui.selectedTrack = def.id;
       renderSculptor();
@@ -699,8 +720,9 @@ redoBtn.addEventListener('click', () => {
 });
 
 wavBtn.addEventListener('click', async () => {
+  const wavLabelEl = document.getElementById('wavLabel') || wavBtn;
   wavBtn.disabled = true;
-  wavBtn.textContent = 'Rendering…';
+  wavLabelEl.textContent = 'Rendering…';
   try {
     const bytes = await exportOfflineWav(state, scheduler);
     showToast(`Exported 2-bar WAV (${Math.round(bytes / 1024)} KB)`);
@@ -708,7 +730,7 @@ wavBtn.addEventListener('click', async () => {
     showToast(err && err.message ? err.message : 'WAV export failed');
   } finally {
     wavBtn.disabled = false;
-    wavBtn.textContent = 'Export .wav';
+    wavLabelEl.textContent = 'Export .wav';
   }
 });
 
@@ -816,4 +838,6 @@ function loop(ts) {
   hudSines.textContent = `SINES ${String(activeCount).padStart(2, '0')}`;
   requestAnimationFrame(loop);
 }
+initIcons();
+window.addEventListener('load', initIcons, { once: true });
 requestAnimationFrame(loop);
