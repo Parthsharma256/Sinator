@@ -1,6 +1,6 @@
 # SINATOR
 
-![screenshot](Screenshots/Screenshot_20261213-001903_Chrome.jpg)
+![screenshot](Screenshots/Screenshot_20261214-201714_Chrome.jpg)
 
 *PS:see more ss in screenshot/*
 
