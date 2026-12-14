@@ -7,10 +7,10 @@ export const RATIO_SERIES = {
 };
 
 export const TRACK_DEFS = [
-  { id: 'kick', name: 'Kick', color: '#111317', octaveShift: -1 },
-  { id: 'bass', name: 'Bass', color: '#0D7A6F', octaveShift: -1 },
-  { id: 'chords', name: 'Chords', color: '#2558A8', octaveShift: 0 },
-  { id: 'lead', name: 'Lead', color: '#C46A14', octaveShift: 1 }
+  { id: 'kick', name: 'Kick', color: '#F7F4EF', octaveShift: -1 },
+  { id: 'bass', name: 'Bass', color: '#F59E3F', octaveShift: -1 },
+  { id: 'chords', name: 'Chords', color: '#45D9B8', octaveShift: 0 },
+  { id: 'lead', name: 'Lead', color: '#F45B7A', octaveShift: 1 }
 ];
 
 export const PATCHES = {

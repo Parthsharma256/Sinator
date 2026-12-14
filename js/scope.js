@@ -1,12 +1,12 @@
 const PARTIAL_COLORS = [
-  '#0D7A6F',
-  '#2558A8',
-  '#C46A14',
-  '#111317',
-  '#0F766E',
-  '#3B6EC2',
-  '#D97706',
-  '#525B66'
+  '#E85D4A',
+  '#E8824A',
+  '#E5B84B',
+  '#9ED15A',
+  '#45C49E',
+  '#4AAAD8',
+  '#6B85E8',
+  '#A87AE8'
 ];
 
 /**
@@ -22,7 +22,7 @@ export class FourierScope {
     this.xrayMix = 0;
     this.phase = 0;
     this.w = 800;
-    this.h = 172;
+    this.h = 196;
   }
 
   resize(width, height) {
@@ -47,21 +47,39 @@ export class FourierScope {
     this.phase += dt * 5.2;
 
     // Clean lab oscilloscope surface & graticule
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#0A0A0C';
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(17, 19, 23, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
     ctx.lineWidth = 1;
     for (let x = 64; x < w; x += 64) {
       ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, h);
       ctx.stroke();
     }
+    for (let y = 32; y < h; y += 32) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(w, y + 0.5);
+      ctx.stroke();
+    }
+
+    const midY = Math.round(h * 0.5) + 0.5;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
     ctx.beginPath();
-    ctx.moveTo(0, h * 0.5);
-    ctx.lineTo(w, h * 0.5);
+    ctx.moveTo(0, midY);
+    ctx.lineTo(w, midY);
     ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    for (let x = 16; x < w; x += 16) {
+      const tickH = x % 64 === 0 ? 5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.5, midY - tickH);
+      ctx.lineTo(x + 0.5, midY + tickH);
+      ctx.stroke();
+    }
 
     const voices = synth.pruneVoices();
     const now = synth.ctx ? synth.ctx.currentTime : 0;
@@ -99,7 +117,7 @@ export class FourierScope {
     } else {
       // Idle preview of the selected track's Fourier shape at low gentle amplitude
       for (let i = 0; i < 8; i++) {
-        partialEnergy[i] = (activeTrackPatch.amps[i] || 0) * 0.32;
+        partialEnergy[i] = (activeTrackPatch.amps[i] || 0) * 0.34;
       }
     }
 
@@ -108,8 +126,8 @@ export class FourierScope {
     for (let i = 0; i < 8; i++) maxSum += partialEnergy[i];
     const scaleNorm = maxSum > 1.35 ? 1.35 / maxSum : 1;
 
-    const leftPad = this.xrayMix > 0.06 ? 56 : 14;
-    const rightPad = 14;
+    const leftPad = this.xrayMix > 0.06 ? 56 : 16;
+    const rightPad = 16;
     const plotW = Math.max(40, w - leftPad - rightPad);
     const samples = 180;
     const cycles = 2.0;
@@ -117,66 +135,62 @@ export class FourierScope {
     // 1. Draw individual pure sine waves (fading & separating smoothly with xrayMix)
     if (this.xrayMix > 0.02) {
       const laneH = (h - 20) / 8;
-      for (let p = 0; p < 8; p++) {
-        const energy = partialEnergy[p] * scaleNorm;
-        const targetY = 10 + laneH * (p + 0.5);
-        const yCenter = h * 0.5 + (targetY - h * 0.5) * this.xrayMix;
-        const laneAmp = (laneH * 0.42) * Math.min(1, energy * 1.45);
-        const ratio = partialRatios[p];
+      ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < 8; i++) {
+        const laneY = 10 + laneH * (i + 0.5);
+        const yCenter = h * 0.5 + (laneY - h * 0.5) * this.xrayMix;
+        const ampPx = Math.min(laneH * 0.44, partialEnergy[i] * scaleNorm * (laneH * 0.62));
+        const ratio = partialRatios[i];
+        const color = PARTIAL_COLORS[i % PARTIAL_COLORS.length];
 
         if (this.xrayMix > 0.25) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, (this.xrayMix - 0.25) / 0.5);
-          ctx.fillStyle = energy > 0.04 ? PARTIAL_COLORS[p] : '#8B95A1';
-          ctx.font = '600 10px "IBM Plex Mono", monospace';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(`${Number(ratio.toFixed(1))}×`, 10, targetY);
-          ctx.restore();
+          ctx.fillStyle = color;
+          ctx.globalAlpha = Math.min(0.95, this.xrayMix * (partialEnergy[i] > 0.015 ? 0.95 : 0.38));
+          ctx.fillText(`${Number(ratio.toFixed(2))}×`, 12, yCenter);
         }
 
-        ctx.save();
-        ctx.globalAlpha = Math.max(0.12, this.xrayMix * (energy > 0.02 ? 0.95 : 0.22));
-        ctx.strokeStyle = PARTIAL_COLORS[p];
-        ctx.lineWidth = energy > 0.06 ? 1.8 : 1.0;
         ctx.beginPath();
         for (let s = 0; s <= samples; s++) {
-          const t = s / samples;
-          const x = leftPad + t * plotW;
-          const y = yCenter - Math.sin(t * Math.PI * 2 * cycles * ratio + this.phase * Math.min(3.5, ratio)) * laneAmp;
+          const u = s / samples;
+          const x = leftPad + u * plotW;
+          const y = yCenter - Math.sin(u * Math.PI * 2 * cycles * ratio + this.phase * Math.min(3, ratio * 0.55)) * ampPx;
           if (s === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = partialEnergy[i] > 0.03 ? 1.75 : 1.0;
+        ctx.globalAlpha = this.xrayMix * (partialEnergy[i] > 0.02 ? 0.92 : 0.2);
         ctx.stroke();
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
     }
 
     // 2. Draw summed composite waveform (prominent when X-Ray OFF, ghosted reference when X-Ray ON)
-    const sumAlpha = 1 - this.xrayMix * 0.82;
-    if (sumAlpha > 0.05) {
-      const sumAmp = (h * 0.38) * scaleNorm;
-      ctx.save();
-      ctx.globalAlpha = sumAlpha;
-      ctx.strokeStyle = '#111317';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      for (let s = 0; s <= samples; s++) {
-        const t = s / samples;
-        const x = leftPad + t * plotW;
-        let yVal = 0;
-        for (let p = 0; p < 8; p++) {
-          const e = partialEnergy[p];
-          if (e < 0.005) continue;
-          const r = partialRatios[p];
-          yVal += Math.sin(t * Math.PI * 2 * cycles * r + this.phase * Math.min(3.5, r)) * e;
-        }
-        const y = h * 0.5 - yVal * sumAmp;
-        if (s === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    const sumAlpha = 1 - this.xrayMix * 0.8;
+    const sumAmp = h * 0.36;
+    ctx.beginPath();
+    for (let s = 0; s <= samples; s++) {
+      const u = s / samples;
+      let ySum = 0;
+      for (let i = 0; i < 8; i++) {
+        const e = partialEnergy[i] * scaleNorm;
+        if (e < 0.002) continue;
+        const ratio = partialRatios[i];
+        ySum += Math.sin(u * Math.PI * 2 * cycles * ratio + this.phase * Math.min(3, ratio * 0.55)) * e;
       }
-      ctx.stroke();
-      ctx.restore();
+      const x = leftPad + u * plotW;
+      const y = h * 0.5 - ySum * sumAmp;
+      if (s === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
+
+    ctx.strokeStyle = this.xrayMix > 0.45 ? 'rgba(244, 241, 234, 0.22)' : '#F4F1EA';
+    ctx.lineWidth = this.xrayMix > 0.45 ? 1.25 : 2.1;
+    ctx.globalAlpha = sumAlpha;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
 
     return totalOscs;
   }
